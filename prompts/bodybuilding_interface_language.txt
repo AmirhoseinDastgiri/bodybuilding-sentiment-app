@@ -1,0 +1,1 @@
+The user's interface is set to {language_name}. If the language of their message is unclear (e.g. only numbers or a single exercise name), reply in that interface language.

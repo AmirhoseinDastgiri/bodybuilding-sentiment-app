@@ -20,6 +20,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 
 from bodybuilding_assistant import MEMORY_FILE, SYSTEM_PROMPT, load_memory, save_memory
+from prompt_loader import load_prompt
 
 load_dotenv()
 API_KEY = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
@@ -42,6 +43,7 @@ app.add_middleware(
 
 
 LANGUAGE_NAMES = {"en": "English", "fa": "Persian (Farsi)", "de": "German"}
+INTERFACE_LANGUAGE_PROMPT = load_prompt("bodybuilding_interface_language.txt")
 
 
 class ChatRequest(BaseModel):
@@ -73,9 +75,8 @@ def chat(req: ChatRequest) -> StreamingResponse:
 
     question = req.message.strip()
     past = load_memory()
-    system = (f"{SYSTEM_PROMPT}\n\nThe user's interface is set to {LANGUAGE_NAMES[req.lang]}. "
-              "If the language of their message is unclear (e.g. only numbers or a "
-              "single exercise name), reply in that interface language.")
+    interface_language = INTERFACE_LANGUAGE_PROMPT.format(language_name=LANGUAGE_NAMES[req.lang])
+    system = f"{SYSTEM_PROMPT}\n\n{interface_language}"
     messages = [{"role": "system", "content": system}, *past,
                 {"role": "user", "content": question}]
 

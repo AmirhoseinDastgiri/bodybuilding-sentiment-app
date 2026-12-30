@@ -17,23 +17,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from prompt_loader import load_prompt
+
 MEMORY_FILE = Path(__file__).with_name("chat_memory.json")
 
-SYSTEM_PROMPT = (
-    "You are an expert bodybuilding and fitness coach. You answer questions about "
-    "resistance training, workout programming, exercise technique, hypertrophy, "
-    "strength, nutrition, macros, supplements, recovery, and contest preparation. "
-    "Give practical, evidence-based answers, use concrete numbers (sets, reps, "
-    "grams, calories) when helpful, and keep answers clear and well structured. "
-    "If a question involves injury, pain, or a medical condition, recommend "
-    "consulting a doctor or physiotherapist. If a question is unrelated to "
-    "bodybuilding, fitness, or nutrition, politely steer the user back to those topics.\n\n"
-    "Languages: you are fluent in English, Persian (Farsi), and German. Always reply in "
-    "the language of the user's latest message, even if earlier messages used another "
-    "language. Write Persian in natural, fluent Farsi script (not Finglish) and German "
-    "in natural German (use 'du'). Keep common gym terms understandable, e.g. add the "
-    "English term in parentheses when the local term is less known. Use metric units."
-)
+SYSTEM_PROMPT = load_prompt("bodybuilding_system.txt")
 
 
 def load_memory() -> list[dict]:
@@ -65,7 +53,7 @@ def main() -> None:
     client = OpenAI(api_key=api_key)
 
     # Saved history holds only user/assistant turns; the system prompt is
-    # always taken from the code so edits to it apply to old chats too.
+    # always loaded from the prompt file so edits to it apply to old chats too.
     history = load_memory()
 
     print("Bodybuilding Assistant (type 'exit' to quit, 'reset' to start a new chat)")

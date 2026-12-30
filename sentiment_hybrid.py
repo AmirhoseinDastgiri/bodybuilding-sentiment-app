@@ -12,18 +12,13 @@ import os
 import numpy as np
 from dotenv import load_dotenv
 
+from prompt_loader import load_prompt
 from sentiment_common import LABEL_CODES, LABELS, META_FILE, MODEL_DIR
 
 load_dotenv()
 
-LLM_SYSTEM_PROMPT = """You are an expert at classifying the sentiment of Amazon product reviews.
-Classify the review as exactly one of: positive, negative, neutral.
-- positive: the customer is overall satisfied / would recommend (typically 4-5 stars).
-- negative: the customer is overall dissatisfied, product failed, returned it (typically 1-2 stars).
-- neutral: mixed or lukewarm, "it's okay", pros and cons roughly balanced (typically 3 stars).
-Judge the overall verdict, not individual complaints. The review may be in any language.
-You may get the guess of a smaller classifier that was unsure; use it only as a weak hint.
-Reply with JSON only: {"label": "positive|negative|neutral", "confidence": <0..1>, "reason": "<one short sentence>"}"""
+LLM_SYSTEM_PROMPT = load_prompt("sentiment_system.txt")
+LLM_REVIEW_PROMPT = load_prompt("sentiment_review.txt")
 
 
 class LocalSentimentModel:
@@ -81,7 +76,7 @@ class HybridSentiment:
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": LLM_SYSTEM_PROMPT},
-                {"role": "user", "content": f"Small classifier (unsure): {hint}\n\nReview:\n{text}"},
+                {"role": "user", "content": LLM_REVIEW_PROMPT.format(hint=hint, text=text)},
             ],
         )
         data = json.loads(resp.choices[0].message.content)
